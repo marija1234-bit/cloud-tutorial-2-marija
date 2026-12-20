@@ -1,0 +1,13 @@
+
+{
+  "name": "cloud-tutorial-2-marija",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "node --env-file=.env dev-server.js"
+  },
+  "dependencies": {
+    "@supabase/supabase-js": "^2.49.4"
+  }
+}

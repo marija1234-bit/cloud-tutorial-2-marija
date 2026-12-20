@@ -1,0 +1,9 @@
+
+# Installed packages: Vercel installs them itself from package.json
+node_modules/
+
+# Your real keys: never commit them
+.env
+
+# Created by the Vercel CLI (optional)
+.vercel
