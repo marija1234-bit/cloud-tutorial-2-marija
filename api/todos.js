@@ -40,6 +40,7 @@ export default async function handler(req, res) {
     // POST: Create a todo
     if (req.method === "POST") {
       const text = String(req.body?.text ?? "").trim();
+      const priority = req.body?.priority ?? "normal";
 
       if (!text) return res.status(400).json({ error: "Missing text" });
       if (text.length > 200) {
@@ -48,9 +49,13 @@ export default async function handler(req, res) {
         });
       }
 
+      if (!["low", "normal", "high"].includes(priority)) {
+        return res.status(400).json({ error: "bad priority" });
+      }
+
       const { data, error } = await supabase
         .from("todos")
-        .insert({ text })
+        .insert({ text, priority })
         .select()
         .single();
 

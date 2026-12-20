@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -28,14 +27,26 @@
 
     h1 { margin: 0 0 4px; color: #0b3d6e; }
     .sub { margin: 0 0 20px; color: #667; font-size: 0.9rem; }
-    form { display: flex; gap: 8px; }
 
-    input {
-      flex: 1;
+    form {
+      display: flex;
+      gap: 8px;
+    }
+
+    input, select {
       padding: 10px;
       font-size: 1rem;
       border: 1px solid #ccd;
       border-radius: 8px;
+    }
+
+    form input {
+      flex: 1;
+      min-width: 0;
+    }
+
+    select {
+      background: white;
     }
 
     button {
@@ -67,6 +78,29 @@
       flex: none;
     }
 
+    .priority {
+      font-size: 0.75rem;
+      padding: 4px 8px;
+      border-radius: 12px;
+      text-transform: capitalize;
+      font-weight: bold;
+    }
+
+    .priority.low {
+      background: #e5f5e9;
+      color: #218838;
+    }
+
+    .priority.normal {
+      background: #e5f0ff;
+      color: #0078D4;
+    }
+
+    .priority.high {
+      background: #ffe5e5;
+      color: #c0392b;
+    }
+
     .delete {
       background: none;
       color: #c0392b;
@@ -82,6 +116,11 @@
     }
 
     #status.error { color: #c0392b; }
+
+    @media (max-width: 480px) {
+      form { flex-wrap: wrap; }
+      form input { flex-basis: 100%; }
+    }
   </style>
 </head>
 
@@ -92,6 +131,13 @@
 
     <form id="form">
       <input id="text" placeholder="New task..." maxlength="200" autocomplete="off" required>
+
+      <select id="priority">
+        <option value="low">Low</option>
+        <option value="normal" selected>Normal</option>
+        <option value="high">High</option>
+      </select>
+
       <button type="submit">Add</button>
     </form>
 
@@ -151,13 +197,17 @@
       const span = document.createElement("span");
       span.textContent = todo.text;
 
+      const priority = document.createElement("small");
+      priority.className = "priority " + (todo.priority || "normal");
+      priority.textContent = todo.priority || "normal";
+
       const del = document.createElement("button");
       del.className = "delete";
       del.title = "Delete";
       del.textContent = "✕";
       del.onclick = () => deleteTodo(todo.id, li);
 
-      li.append(box, span, del);
+      li.append(box, span, priority, del);
       list.appendChild(li);
     }
 
@@ -166,11 +216,17 @@
       event.preventDefault();
 
       const input = document.getElementById("text");
+      const priority = document.getElementById("priority");
 
       try {
-        const todo = await callApi("POST", { text: input.value });
+        const todo = await callApi("POST", {
+          text: input.value,
+          priority: priority.value
+        });
+
         addToList(todo);
         input.value = "";
+        priority.value = "normal";
         showStatus("Saved: " + todo.text);
       } catch (err) {
         showStatus("Could not save: " + err.message, true);
